@@ -1,7 +1,8 @@
+import { readDarkPreference, saveDarkPreference } from "./preferences.js";
 import { apiErrorMessage } from "./api-errors.js";
 import React,{useEffect,useRef,useState}from"react";import{createRoot}from"react-dom/client";import{Activity,AlertTriangle,Bot,CheckCircle2,ChevronRight,Code2,FileCode2,Github,HeartPulse,Loader2,Moon,Search,Send,Sparkles,Sun,Terminal,TreePine,Upload,X}from"lucide-react";import"./styles.css";import{ollamaAvailable}from"./health.js";
 const api=async(p,o={})=>{const r=await fetch(p,{headers:{"Content-Type":"application/json",...(o.headers||{})},...o}),d=await r.json().catch(()=>({}));if(!r.ok)throw Error(apiErrorMessage(d.detail));return d};
-function App(){const[dark,setDark]=useState(localStorage.getItem("rp-dark")==="1"),[url,setUrl]=useState(""),[repo,setRepo]=useState(null),[health,setHealth]=useState(null),[loading,setLoading]=useState(false),[error,setError]=useState(""),[tab,setTab]=useState("overview"),[query,setQuery]=useState(""),[results,setResults]=useState([]),[question,setQuestion]=useState(""),[answer,setAnswer]=useState(""),[asking,setAsking]=useState(false),[arch,setArch]=useState(""),[archLoading,setArchLoading]=useState(false),[uploadName,setUploadName]=useState("");
+function App(){const[dark,setDark]=useState(readDarkPreference),[url,setUrl]=useState(""),[repo,setRepo]=useState(null),[health,setHealth]=useState(null),[loading,setLoading]=useState(false),[error,setError]=useState(""),[tab,setTab]=useState("overview"),[query,setQuery]=useState(""),[results,setResults]=useState([]),[question,setQuestion]=useState(""),[answer,setAnswer]=useState(""),[asking,setAsking]=useState(false),[arch,setArch]=useState(""),[archLoading,setArchLoading]=useState(false),[uploadName,setUploadName]=useState("");
 const[searchStatus,setSearchStatus]=useState("idle");
 const importPending=useRef(false);
 const sessionId=useRef(0),importId=useRef(0),searchId=useRef(0),answerId=useRef(0),architectureId=useRef(0);
@@ -12,7 +13,7 @@ function clearRepoScopedState(){
 }
 function openRepo(nextRepo){clearRepoScopedState();setRepo(nextRepo)}
 function switchRepo(){importId.current++;importPending.current=false;clearRepoScopedState();setRepo(null);setUrl("")}
-useEffect(()=>{localStorage.setItem("rp-dark",dark?"1":"0")},[dark]);useEffect(()=>{api("/api/health").then(setHealth).catch(e=>setHealth({ollama:{online:false,error:e.message}}))},[]);
+useEffect(()=>{saveDarkPreference(dark)},[dark]);useEffect(()=>{api("/api/health").then(setHealth).catch(e=>setHealth({ollama:{online:false,error:e.message}}))},[]);
 async function analyze(){
   if(importPending.current)return;
   setError("");if(!url.trim())return setError("Paste a public GitHub repository URL.");
